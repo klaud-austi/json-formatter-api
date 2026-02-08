@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .main {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+        
+        textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 180px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+        
+        .output-section {
+            position: relative;
+        }
+        
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: inline-block;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: inline-block;
+        }
+        
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            min-height: 120px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .transform-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .transform-row .section {
+            flex: 1;
+        }
+        
+        .hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+            border-top: 1px solid #eee;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .sample-btn {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛠️ JSON Formatter</h1>
+            <p>Format, validate, minify, and transform your JSON data</p>
+        </header>
+        
+        <div class="main">
+            <div class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label for="input">Input JSON</label>
+                    <button class="btn-secondary sample-btn" onclick="loadSample()">Load Sample</button>
+                </div>
+                <textarea id="input" placeholder='Paste your JSON here...&#10;Example: {"name": "John", "age": 30}'></textarea>
+                <p class="hint">Accepts raw JSON string or JSON object</p>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-primary" onclick="callApi('format')">
+                    ✨ Format
+                </button>
+                <button class="btn-primary" onclick="callApi('validate')">
+                    ✅ Validate
+                </button>
+                <button class="btn-primary" onclick="callApi('minify')">
+                    📦 Minify
+                </button>
+            </div>
+            
+            <div class="section transform-row">
+                <div class="section" style="flex: 1; margin-bottom: 0;">
+                    <label for="targetFormat">Transform to</label>
+                    <select id="targetFormat">
+                        <option value="yaml">YAML</option>
+                        <option value="csv">CSV</option>
+                        <option value="json">JSON (formatted)</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="callTransform()">
+                    🔄 Transform
+                </button>
+            </div>
+            
+            <div class="section output-section">
+                <div class="output-header">
+                    <label for="output">Output</label>
+                    <span id="status" class="status"></span>
+                </div>
+                <pre id="output">Results will appear here...</pre>
+            </div>
+        </div>
+        
+        <footer>
+            JSON Formatter API · API Factory Product #1
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        
+        const sampleJson = {
+            users: [
+                { id: 1, name: "Alice", email: "alice@example.com", active: true },
+                { id: 2, name: "Bob", email: "bob@example.com", active: false },
+                { id: 3, name: "Carol", email: "carol@example.com", active: true }
+            ],
+            metadata: {
+                total: 3,
+                page: 1,
+                generatedAt: new Date().toISOString()
+            }
+        };
+        
+        function loadSample() {
+            document.getElementById('input').value = JSON.stringify(sampleJson, null, 2);
+        }
+        
+        function setStatus(type, message) {
+            const status = document.getElementById('status');
+            status.className = 'status ' + type;
+            status.textContent = message;
+        }
+        
+        function setOutput(text) {
+            document.getElementById('output').textContent = text;
+        }
+        
+        function setLoading(loading) {
+            document.querySelector('.main').classList.toggle('loading', loading);
+        }
+        
+        async function callApi(endpoint) {
+            const input = document.getElementById('input').value.trim();
+            
+            if (!input) {
+                setStatus('error', 'Please enter JSON data');
+                return;
+            }
+            
+            setLoading(true);
+            setStatus('', '');
+            
+            try {
+                const response = await fetch(`${API_BASE}/${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: input })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    setStatus('success', 'Success!');
+                    setOutput(result.result);
+                } else {
+                    setStatus('error', 'Error');
+                    setOutput(result.error || 'Unknown error');
+                }
+            } catch (err) {
+                setStatus('error', 'Request failed');
+                setOutput('Error: ' + err.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        async function callTransform() {
+            const input = document.getElementById('input').value.trim();
+            const targetFormat = document.getElementById('targetFormat').value;
+            
+            if (!input) {
+                setStatus('error', 'Please enter JSON data');
+                return;
+            }
+            
+            setLoading(true);
+            setStatus('', '');
+            
+            try {
+                const response = await fetch(`${API_BASE}/transform`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        data: input,
+                        target_format: targetFormat
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    setStatus('success', `Converted to ${targetFormat.toUpperCase()}!`);
+                    setOutput(result.result);
+                } else {
+                    setStatus('error', 'Error');
+                    setOutput(result.error || 'Unknown error');
+                }
+            } catch (err) {
+                setStatus('error', 'Request failed');
+                setOutput('Error: ' + err.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        // Allow Ctrl+Enter to format
+        document.getElementById('input').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                callApi('format');
+            }
+        });
+    </script>
+</body>
+</html>
