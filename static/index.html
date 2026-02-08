@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JSON Formatter</title>
+    <title>JSON Formatter - App</title>
     <style>
         * {
             box-sizing: border-box;
@@ -13,39 +13,124 @@
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #f5f7fa;
             min-height: 100vh;
-            padding: 20px;
+        }
+        
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .navbar-links a {
+            color: #666;
+            text-decoration: none;
+            margin-left: 24px;
+            font-size: 0.9rem;
+        }
+        
+        .navbar-links a:hover {
+            color: #667eea;
         }
         
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .api-key-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .api-key-banner.error {
+            background: #e53e3e;
+        }
+        
+        .api-key-input {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            max-width: 500px;
+        }
+        
+        .api-key-input input {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .api-key-input button {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .api-key-input button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .tier-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .main-card {
             background: white;
             border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
             overflow: hidden;
         }
         
-        header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
+        .main-card header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
         }
         
-        header h1 {
-            font-size: 28px;
-            margin-bottom: 8px;
+        .main-card header h1 {
+            font-size: 1.25rem;
+            color: #333;
         }
         
-        header p {
-            opacity: 0.9;
-            font-size: 14px;
+        .main-card header p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 4px;
         }
         
         .main {
-            padding: 30px;
+            padding: 24px;
         }
         
         .section {
@@ -57,7 +142,7 @@
             font-weight: 600;
             margin-bottom: 8px;
             color: #333;
-            font-size: 14px;
+            font-size: 0.9rem;
         }
         
         textarea, select {
@@ -88,10 +173,10 @@
         }
         
         button {
-            padding: 12px 24px;
+            padding: 12px 20px;
             border: none;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
@@ -101,22 +186,27 @@
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             color: white;
         }
         
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        .btn-primary:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
         
         .btn-secondary {
-            background: #f5f5f5;
-            color: #333;
+            background: #e2e8f0;
+            color: #4a5568;
         }
         
         .btn-secondary:hover {
-            background: #e8e8e8;
+            background: #cbd5e0;
         }
         
         .output-section {
@@ -139,15 +229,23 @@
         }
         
         .status.success {
-            background: #d4edda;
-            color: #155724;
+            background: #c6f6d5;
+            color: #22543d;
             display: inline-block;
         }
         
         .status.error {
-            background: #f8d7da;
-            color: #721c24;
+            background: #fed7d7;
+            color: #742a2a;
             display: inline-block;
+        }
+        
+        .rate-limit-info {
+            font-size: 0.8rem;
+            color: #666;
+            background: #f7fafc;
+            padding: 4px 10px;
+            border-radius: 4px;
         }
         
         pre {
@@ -172,20 +270,13 @@
         
         .transform-row .section {
             flex: 1;
+            margin-bottom: 0;
         }
         
         .hint {
             font-size: 12px;
             color: #666;
             margin-top: 4px;
-        }
-        
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: #999;
-            font-size: 12px;
-            border-top: 1px solid #eee;
         }
         
         .loading {
@@ -197,67 +288,116 @@
             font-size: 12px;
             padding: 6px 12px;
         }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🛠️ JSON Formatter</h1>
-            <p>Format, validate, minify, and transform your JSON data</p>
-        </header>
-        
-        <div class="main">
-            <div class="section">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <label for="input">Input JSON</label>
-                    <button class="btn-secondary sample-btn" onclick="loadSample()">Load Sample</button>
-                </div>
-                <textarea id="input" placeholder='Paste your JSON here...&#10;Example: {"name": "John", "age": 30}'></textarea>
-                <p class="hint">Accepts raw JSON string or JSON object</p>
-            </div>
-            
-            <div class="button-group">
-                <button class="btn-primary" onclick="callApi('format')">
-                    ✨ Format
-                </button>
-                <button class="btn-primary" onclick="callApi('validate')">
-                    ✅ Validate
-                </button>
-                <button class="btn-primary" onclick="callApi('minify')">
-                    📦 Minify
-                </button>
-            </div>
-            
-            <div class="section transform-row">
-                <div class="section" style="flex: 1; margin-bottom: 0;">
-                    <label for="targetFormat">Transform to</label>
-                    <select id="targetFormat">
-                        <option value="yaml">YAML</option>
-                        <option value="csv">CSV</option>
-                        <option value="json">JSON (formatted)</option>
-                    </select>
-                </div>
-                <button class="btn-primary" onclick="callTransform()">
-                    🔄 Transform
-                </button>
-            </div>
-            
-            <div class="section output-section">
-                <div class="output-header">
-                    <label for="output">Output</label>
-                    <span id="status" class="status"></span>
-                </div>
-                <pre id="output">Results will appear here...</pre>
-            </div>
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">🛠️ JSON Formatter</a>
+        <div class="navbar-links">
+            <a href="/">Home</a>
+            <a href="#" onclick="showDocs()">API Docs</a>
+            <a href="/app">App</a>
         </div>
-        
-        <footer>
-            JSON Formatter API · API Factory Product #1
-        </footer>
+    </nav>
+    
+    <div class="container">
+        <div class="api-key-banner" id="apiKeyBanner">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span>🔑</span>
+                <div>
+                    <strong>API Key Required</strong>
+                    <span id="apiKeyText" style="opacity: 0.9; margin-left: 8px;">Enter your API key to use the formatter</span>
+                </div>
+            </div>
+            <div class="api-key-input">
+                <input type="text" id="apiKeyInput" placeholder="jf_xxxxxxxx..." value="">
+                <button onclick="saveApiKey()">Save</button>
+            </div>
+            <span class="tier-badge hidden" id="tierBadge">FREE</span>
+        </div>
+
+        <div class="main-card">
+            <header>
+                <h1>JSON Formatter</h1>
+                <p>Paste your JSON and use the buttons below to format, validate, minify, or transform</p>
+            </header>
+            
+            <div class="main">
+                <div class="section">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label for="input">Input JSON</label>
+                        <button class="btn-secondary sample-btn" onclick="loadSample()">Load Sample</button>
+                    </div>
+                    <textarea id="input" placeholder='Paste your JSON here...&#10;Example: {"name": "John", "age": 30}'></textarea>
+                    <p class="hint">Accepts raw JSON string or JSON object</p>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="callApi('format')" id="btnFormat">
+                        ✨ Format
+                    </button>
+                    <button class="btn-primary" onclick="callApi('validate')" id="btnValidate">
+                        ✅ Validate
+                    </button>
+                    <button class="btn-primary" onclick="callApi('minify')" id="btnMinify">
+                        📦 Minify
+                    </button>
+                </div>
+                
+                <div class="section transform-row">
+                    <div class="section" style="flex: 1; margin-bottom: 0;">
+                        <label for="targetFormat">Transform to</label>
+                        <select id="targetFormat">
+                            <option value="yaml">YAML</option>
+                            <option value="csv">CSV</option>
+                            <option value="json">JSON (formatted)</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="callTransform()" id="btnTransform">
+                        🔄 Transform
+                    </button>
+                </div>
+                
+                <div class="section output-section">
+                    <div class="output-header">
+                        <label for="output">Output</label>
+                        <div>
+                            <span id="rateLimitInfo" class="rate-limit-info hidden"></span>
+                            <span id="status" class="status"></span>
+                        </div>
+                    </div>
+                    <pre id="output">Enter your API key above, then paste JSON and click a button...</pre>
+                </div>
+            </div>
+            
+            <footer>
+                <a href="/" style="color: #667eea; text-decoration: none;">← Back to home</a>
+            </footer>
+        </div>
     </div>
 
     <script>
         const API_BASE = '';
+        let apiKey = localStorage.getItem('jsonFormatterApiKey') || '';
+        
+        // Load API key on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (apiKey) {
+                document.getElementById('apiKeyInput').value = apiKey;
+                validateApiKey();
+            }
+        });
         
         const sampleJson = {
             users: [
@@ -276,6 +416,44 @@
             document.getElementById('input').value = JSON.stringify(sampleJson, null, 2);
         }
         
+        function saveApiKey() {
+            apiKey = document.getElementById('apiKeyInput').value.trim();
+            if (apiKey) {
+                localStorage.setItem('jsonFormatterApiKey', apiKey);
+                validateApiKey();
+            }
+        }
+        
+        async function validateApiKey() {
+            try {
+                const response = await fetch('/account', {
+                    headers: { 'X-API-Key': apiKey }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('apiKeyBanner').classList.remove('error');
+                    document.getElementById('apiKeyText').textContent = `Signed in as ${data.email}`;
+                    document.getElementById('tierBadge').textContent = data.tier;
+                    document.getElementById('tierBadge').classList.remove('hidden');
+                    document.getElementById('apiKeyInput').style.display = 'none';
+                    document.querySelector('.api-key-input button').style.display = 'none';
+                    document.getElementById('output').textContent = 'Ready! Paste JSON and click a button.';
+                } else {
+                    showApiKeyError();
+                }
+            } catch (err) {
+                showApiKeyError();
+            }
+        }
+        
+        function showApiKeyError() {
+            document.getElementById('apiKeyBanner').classList.add('error');
+            document.getElementById('apiKeyText').textContent = 'Invalid API key. Get one at the home page.';
+            apiKey = '';
+            localStorage.removeItem('jsonFormatterApiKey');
+        }
+        
         function setStatus(type, message) {
             const status = document.getElementById('status');
             status.className = 'status ' + type;
@@ -288,9 +466,24 @@
         
         function setLoading(loading) {
             document.querySelector('.main').classList.toggle('loading', loading);
+            document.querySelectorAll('.btn-primary').forEach(btn => btn.disabled = loading);
+        }
+        
+        function updateRateLimitInfo(rateLimit) {
+            if (rateLimit) {
+                const info = document.getElementById('rateLimitInfo');
+                info.textContent = `${rateLimit.remaining}/${rateLimit.limit} requests remaining`;
+                info.classList.remove('hidden');
+            }
         }
         
         async function callApi(endpoint) {
+            if (!apiKey) {
+                setStatus('error', 'Please enter your API key');
+                document.getElementById('apiKeyInput').focus();
+                return;
+            }
+            
             const input = document.getElementById('input').value.trim();
             
             if (!input) {
@@ -304,11 +497,18 @@
             try {
                 const response = await fetch(`${API_BASE}/${endpoint}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
                     body: JSON.stringify({ data: input })
                 });
                 
                 const result = await response.json();
+                
+                if (result.rate_limit) {
+                    updateRateLimitInfo(result.rate_limit);
+                }
                 
                 if (result.success) {
                     setStatus('success', 'Success!');
@@ -326,6 +526,12 @@
         }
         
         async function callTransform() {
+            if (!apiKey) {
+                setStatus('error', 'Please enter your API key');
+                document.getElementById('apiKeyInput').focus();
+                return;
+            }
+            
             const input = document.getElementById('input').value.trim();
             const targetFormat = document.getElementById('targetFormat').value;
             
@@ -340,7 +546,10 @@
             try {
                 const response = await fetch(`${API_BASE}/transform`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-API-Key': apiKey
+                    },
                     body: JSON.stringify({ 
                         data: input,
                         target_format: targetFormat
@@ -348,6 +557,10 @@
                 });
                 
                 const result = await response.json();
+                
+                if (result.rate_limit) {
+                    updateRateLimitInfo(result.rate_limit);
+                }
                 
                 if (result.success) {
                     setStatus('success', `Converted to ${targetFormat.toUpperCase()}!`);
@@ -370,6 +583,10 @@
                 callApi('format');
             }
         });
+        
+        function showDocs() {
+            alert('API Documentation:\n\nPOST /format - Format JSON\nPOST /validate - Validate JSON\nPOST /minify - Minify JSON\nPOST /transform - Convert to YAML/CSV\n\nHeader: X-API-Key: your_api_key');
+        }
     </script>
 </body>
 </html>

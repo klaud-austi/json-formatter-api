@@ -1,0 +1,8 @@
+{
+  "name": "json-formatter-api",
+  "version": "2.0.0",
+  "description": "Production-ready JSON formatting API",
+  "scripts": {
+    "start": "uvicorn app:app --host 0.0.0.0 --port $PORT"
+  }
+}

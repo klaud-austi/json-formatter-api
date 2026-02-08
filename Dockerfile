@@ -10,8 +10,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 COPY static/ static/
 
-# Expose port (Railway will set PORT env var)
-EXPOSE 8000
+# Create volume mount point for database
+RUN mkdir -p /data
 
-# Run the application using shell form to allow env var expansion
-CMD uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV DATABASE_URL=sqlite:///./json_formatter.db
+
+# Expose port
+EXPOSE 8080
+
+# Run the application
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]

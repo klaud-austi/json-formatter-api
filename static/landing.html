@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter API - Format, Validate & Transform JSON</title>
+    <meta name="description" content="Production-ready JSON formatting, validation, and transformation API. Free tier with 100 requests/hour.">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .cta-secondary {
+            display: inline-block;
+            color: white;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 2px solid white;
+            margin-left: 16px;
+            transition: background 0.2s;
+        }
+        
+        .cta-secondary:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        /* Features */
+        .features {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+        
+        .features h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 48px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+        
+        .feature-card p {
+            color: #666;
+        }
+        
+        /* Pricing */
+        .pricing {
+            padding: 80px 0;
+        }
+        
+        .pricing h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 48px;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .pricing-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 40px 32px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .pricing-card.popular {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #667eea;
+            color: white;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .pricing-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .price {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #667eea;
+            margin: 16px 0;
+        }
+        
+        .price span {
+            font-size: 1rem;
+            color: #666;
+            font-weight: 400;
+        }
+        
+        .pricing-card ul {
+            list-style: none;
+            margin: 24px 0;
+            text-align: left;
+        }
+        
+        .pricing-card li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+        
+        .pricing-card li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .pricing-button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+        
+        .pricing-button:hover {
+            background: #5a67d8;
+        }
+        
+        .pricing-button.free {
+            background: #48bb78;
+        }
+        
+        .pricing-button.free:hover {
+            background: #38a169;
+        }
+        
+        /* API Demo */
+        .api-demo {
+            padding: 80px 0;
+            background: #1a202c;
+            color: white;
+        }
+        
+        .api-demo h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 48px;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            border-radius: 12px;
+            padding: 24px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        
+        .code-block pre {
+            margin: 0;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .code-block .comment {
+            color: #718096;
+        }
+        
+        .code-block .keyword {
+            color: #9f7aea;
+        }
+        
+        .code-block .string {
+            color: #68d391;
+        }
+        
+        /* Footer */
+        footer {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        footer a {
+            color: #a0aec0;
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            color: white;
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h3 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        
+        .modal input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        
+        .modal input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .modal-button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .api-key-display {
+            background: #f0fff4;
+            border: 2px solid #48bb78;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            word-break: break-all;
+            font-family: monospace;
+            color: #22543d;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            margin-top: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                padding: 40px 0;
+            }
+            
+            header h1 {
+                font-size: 1.75rem;
+                line-height: 1.2;
+            }
+            
+            header p {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+            
+            .cta-button, .cta-secondary {
+                display: block;
+                width: 90%;
+                max-width: 280px;
+                margin: 10px auto;
+                padding: 14px 24px;
+                font-size: 1rem;
+            }
+            
+            .cta-secondary {
+                margin-left: auto;
+            }
+            
+            .features, .pricing, .api-demo {
+                padding: 40px 0;
+            }
+            
+            .features h2, .pricing h2, .api-demo h2 {
+                font-size: 1.5rem;
+                margin-bottom: 32px;
+                padding: 0 10px;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 0 10px;
+            }
+            
+            .feature-card {
+                padding: 24px;
+            }
+            
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 0 10px;
+            }
+            
+            .pricing-card {
+                padding: 28px 20px;
+            }
+            
+            .pricing-card.popular {
+                transform: none;
+                order: -1;
+            }
+            
+            .price {
+                font-size: 2.5rem;
+            }
+            
+            .code-block {
+                padding: 16px;
+                margin: 16px 10px;
+            }
+            
+            .code-block pre {
+                font-size: 12px;
+                line-height: 1.5;
+            }
+            
+            .modal {
+                padding: 28px 20px;
+                width: 95%;
+            }
+            
+            .container {
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>JSON Formatter API</h1>
+            <p>The production-ready API for formatting, validating, and transforming JSON data. Simple, fast, and reliable.</p>
+            <a href="#signup" class="cta-button" onclick="showSignup()">Get Free API Key</a>
+            <a href="/app" class="cta-secondary">Try Demo →</a>
+        </div>
+    </header>
+
+    <section class="features">
+        <div class="container">
+            <h2>Everything you need for JSON processing</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <h3>Format & Prettify</h3>
+                    <p>Transform messy JSON into beautifully formatted, indented output with sorted keys for consistency.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h3>Validate</h3>
+                    <p>Check JSON validity with detailed error messages including line and column numbers.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3>Minify</h3>
+                    <p>Compress JSON to a single line, perfect for production deployments and reducing payload size.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Transform</h3>
+                    <p>Convert between JSON, YAML, and CSV formats with a single API call.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Lightning Fast</h3>
+                    <p>Sub-100ms response times. Built with FastAPI for maximum performance.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>API Key Auth</h3>
+                    <p>Secure your requests with API keys. Track usage and manage access.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <h2>Simple, transparent pricing</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="price">$0<span>/month</span></div>
+                    <ul>
+                        <li>100 requests/hour</li>
+                        <li>All JSON operations</li>
+                        <li>YAML & CSV transforms</li>
+                        <li>Email support</li>
+                    </ul>
+                    <button class="pricing-button free" onclick="showSignup()">Get Started</button>
+                </div>
+                <div class="pricing-card popular">
+                    <span class="popular-badge">Popular</span>
+                    <h3>Pro</h3>
+                    <div class="price">$9<span>/month</span></div>
+                    <ul>
+                        <li>10,000 requests/hour</li>
+                        <li>All JSON operations</li>
+                        <li>YAML & CSV transforms</li>
+                        <li>Priority support</li>
+                        <li>Detailed analytics</li>
+                    </ul>
+                    <button class="pricing-button" onclick="showSignup()">Upgrade to Pro</button>
+                </div>
+                <div class="pricing-card">
+                    <h3>Team</h3>
+                    <div class="price">$29<span>/month</span></div>
+                    <ul>
+                        <li>100,000 requests/hour</li>
+                        <li>All Pro features</li>
+                        <li>Multiple API keys</li>
+                        <li>Dedicated support</li>
+                        <li>Custom integrations</li>
+                    </ul>
+                    <button class="pricing-button" onclick="showSignup()">Contact Sales</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="api-demo">
+        <div class="container">
+            <h2>Simple API, powerful results</h2>
+            <div class="code-block">
+                <pre><span class="comment"># Get your free API key</span>
+$ curl -X POST https://jsonformatter.io/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email": "you@example.com"}'
+
+<span class="comment"># Format JSON</span>
+$ curl -X POST https://jsonformatter.io/format \
+  -H "X-API-Key: jf_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"data": "{\"name\":\"Alice\"}"}'
+
+<span class="comment"># Response</span>
+{
+  "success": true,
+  "result": "{\n  \"name\": \"Alice\"\n}",
+  "rate_limit": {
+    "tier": "free",
+    "remaining": 99
+  }
+}</pre>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>© 2024 JSON Formatter API. Built with FastAPI.</p>
+        </div>
+    </footer>
+
+    <!-- Signup Modal -->
+    <div class="modal-overlay" id="signupModal">
+        <div class="modal">
+            <h3>Get Your Free API Key</h3>
+            <p>Enter your email to receive your API key instantly.</p>
+            <input type="email" id="emailInput" placeholder="you@example.com" required>
+            <button class="modal-button" onclick="signup()">Get API Key</button>
+            <p class="error-message" id="errorMessage"></p>
+            <div id="apiKeyResult" style="display: none;">
+                <p style="margin-top: 16px; color: #48bb78; font-weight: 600;">✓ Your API Key:</p>
+                <div class="api-key-display" id="apiKeyDisplay"></div>
+                <p style="font-size: 0.875rem; color: #666;">Save this key - it won't be shown again!</p>
+                <a href="/app" class="pricing-button" style="margin-top: 16px; display: inline-block;">Try the App →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSignup() {
+            document.getElementById('signupModal').classList.add('active');
+            document.getElementById('emailInput').focus();
+        }
+        
+        document.getElementById('signupModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+        
+        async function signup() {
+            const email = document.getElementById('emailInput').value;
+            const errorEl = document.getElementById('errorMessage');
+            const resultEl = document.getElementById('apiKeyResult');
+            const keyDisplay = document.getElementById('apiKeyDisplay');
+            
+            if (!email || !email.includes('@')) {
+                errorEl.textContent = 'Please enter a valid email address';
+                return;
+            }
+            
+            errorEl.textContent = '';
+            
+            try {
+                const response = await fetch('/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    keyDisplay.textContent = data.api_key;
+                    resultEl.style.display = 'block';
+                    document.querySelector('.modal-button').style.display = 'none';
+                    document.getElementById('emailInput').style.display = 'none';
+                    
+                    // Store in localStorage for convenience
+                    localStorage.setItem('jsonFormatterApiKey', data.api_key);
+                } else {
+                    errorEl.textContent = data.detail || 'Something went wrong';
+                }
+            } catch (err) {
+                errorEl.textContent = 'Failed to create account. Please try again.';
+            }
+        }
+        
+        document.getElementById('emailInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') signup();
+        });
+    </script>
+</body>
+</html>

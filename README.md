@@ -1,66 +1,132 @@
-# JSON Formatter API
+# JSON Formatter API - Production Ready
 
-A proof-of-concept API for the **API Factory** — format, validate, minify, and transform JSON data.
+A production-ready API for formatting, validating, minifying, and transforming JSON data with API key authentication, rate limiting, and Stripe billing.
+
+## Features
+
+- **Format** - Prettify JSON with proper indentation and sorted keys
+- **Validate** - Check JSON validity with detailed error messages
+- **Minify** - Compress JSON to single line
+- **Transform** - Convert between JSON, YAML, and CSV
+- **API Key Auth** - Secure access with API keys
+- **Rate Limiting** - Tiered limits: 100/hr (Free), 10K/hr (Pro), 100K/hr (Team)
+- **Stripe Billing** - Automated subscription management
+- **Request Logging** - Full API usage analytics
 
 ## Quick Start
+
+### Local Development
 
 ```bash
 # Install dependencies
 pip install -r requirements.txt
 
-# Run the server
-uvicorn app:app --host 0.0.0.0 --port 8000
-
-# Or use Docker
-docker build -t json-formatter .
-docker run -p 8000:8000 json-formatter
+# Run locally
+uvicorn app:app --reload
 ```
 
-Then open http://localhost:8000/static/index.html for the UI.
+### Deploy to Fly.io
 
-## API Endpoints
-
-| Endpoint | Description | Request Body |
-|----------|-------------|--------------|
-| `POST /format` | Format/prettify JSON | `{"data": "{...}"}` |
-| `POST /validate` | Validate JSON and return errors | `{"data": "{...}"}` |
-| `POST /minify` | Compact single-line JSON | `{"data": "{...}"}` |
-| `POST /transform` | Convert to YAML/CSV/JSON | `{"data": "{...}", "target_format": "yaml"}` |
-
-## Examples
-
-### Format JSON
 ```bash
-curl -X POST http://localhost:8000/format \
-  -H "Content-Type: application/json" \
-  -d '{"data": "{\"name\":\"Alice\",\"age\":30}"}'
+# Make deploy script executable and run
+chmod +x deploy.sh
+./deploy.sh
+
+# Set Stripe secrets
+flyctl secrets set STRIPE_SECRET_KEY=sk_test_...
+flyctl secrets set STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
-### Transform to YAML
+## API Usage
+
+### 1. Get API Key
+
 ```bash
-curl -X POST http://localhost:8000/transform \
+curl -X POST https://your-app.fly.dev/signup \
   -H "Content-Type: application/json" \
-  -d '{"data": "{\"users\":[{\"id\":1}]}", "target_format": "yaml"}'
+  -d '{"email": "you@example.com"}'
 ```
 
-### Transform to CSV
+Response:
+```json
+{
+  "api_key": "jf_abc123...",
+  "tier": "free",
+  "rate_limit": "100/hour"
+}
+```
+
+### 2. Use the API
+
 ```bash
-curl -X POST http://localhost:8000/transform \
+# Format JSON
+curl -X POST https://your-app.fly.dev/format \
+  -H "X-API-Key: jf_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{"data": "[{\"name\":\"Alice\"},{\"name\":\"Bob\"}]", "target_format": "csv"}'
+  -d '{"data": "{\"name\":\"Alice\"}"}'
+
+# Validate JSON
+curl -X POST https://your-app.fly.dev/validate \
+  -H "X-API-Key: jf_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"data": "{invalid json}"}'
+
+# Transform to YAML
+curl -X POST https://your-app.fly.dev/transform \
+  -H "X-API-Key: jf_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"data": {"key": "value"}, "target_format": "yaml"}'
 ```
 
-## UI Features
+### 3. Upgrade Plan
 
-- Clean textarea input with syntax highlighting-ready output
-- One-click actions: Format, Validate, Minify
-- Transform dropdown (YAML, CSV, JSON)
-- Sample data loader for quick testing
-- Success/error status indicators
+```bash
+# Create checkout session
+curl -X POST https://your-app.fly.dev/checkout \
+  -H "X-API-Key: jf_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tier": "pro",
+    "success_url": "https://your-app.fly.dev/success",
+    "cancel_url": "https://your-app.fly.dev/cancel"
+  }'
+```
 
-## Stack
+## Pricing Tiers
 
-- Python 3.11+
-- FastAPI
-- Pydantic
-- PyYAML
+| Tier | Price | Requests/Hour | Features |
+|------|-------|---------------|----------|
+| Free | $0 | 100 | All operations, email support |
+| Pro | $9/mo | 10,000 | Priority support, analytics |
+| Team | $29/mo | 100,000 | Multiple keys, dedicated support |
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `STRIPE_SECRET_KEY` | Stripe secret key |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook endpoint secret |
+| `DATABASE_URL` | SQLite database path (default: `./json_formatter.db`) |
+
+## Monitoring
+
+Set up UptimeRobot (free tier) to monitor:
+- `https://your-app.fly.dev/health` - Health check endpoint
+
+## File Structure
+
+```
+.
+├── app.py              # Main FastAPI application
+├── requirements.txt    # Python dependencies
+├── Dockerfile          # Container configuration
+├── fly.toml           # Fly.io deployment config
+├── deploy.sh          # Deployment script
+└── static/
+    ├── landing.html   # Marketing landing page
+    └── index.html     # App UI
+```
+
+## License
+
+MIT
